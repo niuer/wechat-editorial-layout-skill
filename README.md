@@ -121,6 +121,10 @@ wechat-editorial-layout-skill/
     └── wrap_preview.py
 ```
 
+## 支持项目
+
+如果这个 Skill 对你有帮助，欢迎点一个 Star，让我知道有人在使用。
+
 ## License
 
 [MIT](LICENSE)
