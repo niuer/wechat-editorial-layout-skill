@@ -269,7 +269,7 @@ def render_blocks(source: str) -> tuple[str, bool]:
                     f'<section style="margin:38px 0 24px;padding:0 0 13px;">'
                     f'<p style="margin:0 0 9px;font-family:{MONO};font-size:12px;line-height:1.2;color:{ACCENT};">'
                     f'{leaf(f"{section_number:02d}")}</p>'
-                    '<section style="border-top:2px dotted #D7D7D7;margin:0 0 11px;"></section>'
+                    '<section style="border-top:1px solid #D7D7D7;margin:0 0 11px;"></section>'
                     f'<p style="margin:0;font-family:{FONT};font-size:21px;font-weight:800;line-height:1.45;'
                     f'color:{ACCENT};">{inline_markup(title)}</p></section>'
                 )
