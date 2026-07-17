@@ -65,8 +65,8 @@ npx skills update wechat-editorial-layout-skill -g
 > 这里是一段引用。
 
 相关链接：
-AI 2027：
-https://ai-2027.com
+OpenAI 官方网站：
+https://openai.com
 ```
 
 说明：
