@@ -27,12 +27,6 @@ npx skills add https://github.com/niuer/wechat-editorial-layout-skill
 
 安装范围选择 `Global`，即可在所有项目中使用。
 
-更新已安装的版本：
-
-```bash
-npx skills update wechat-editorial-layout-skill -g
-```
-
 ## 使用
 
 在 Codex、Claude Code、Cursor 或其他支持 Agent Skills 的工具中输入：
