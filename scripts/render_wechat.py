@@ -15,6 +15,9 @@ ACCENT = "#CF5148"
 TEXT = "#3F3F3F"
 PAREN_TEXT = "#8A8A8A"
 PAREN_RE = re.compile(r"(（[^（）]*）|\([^()]*\))")
+REFERENCE_HEADING_RE = re.compile(
+    r"^(?:#{1,3}\s*)?(?:相关链接|参考链接|引用链接|来源链接|参考资料)[：:]?\s*$"
+)
 
 
 def leaf(text: str) -> str:
@@ -33,7 +36,7 @@ def styled_plain(text: str) -> str:
     return "".join(rendered)
 
 
-def inline_markup(value: str) -> str:
+def inline_markup(value: str, link_color: str = ACCENT) -> str:
     tokens: list[str] = []
 
     def stash(fragment: str) -> str:
@@ -45,7 +48,7 @@ def inline_markup(value: str) -> str:
         r"\[([^]]+)]\(([^)]+)\)",
         lambda m: stash(
             f'<a href="{html.escape(html.unescape(m.group(2)), quote=True)}" '
-            f'style="color:{ACCENT};text-decoration:underline;word-break:break-all;">'
+            f'style="color:{link_color};text-decoration:underline;word-break:break-all;">'
             f'{styled_plain(m.group(1))}</a>'
         ),
         value,
@@ -79,10 +82,52 @@ def inline_markup(value: str) -> str:
     return "".join(rendered)
 
 
+def split_references(source: str) -> tuple[str, list[str]]:
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    heading_index = -1
+    for index, line in enumerate(lines):
+        if REFERENCE_HEADING_RE.fullmatch(line.strip()):
+            heading_index = index
+    if heading_index < 0:
+        return source, []
+
+    references: list[str] = []
+    for line in lines[heading_index + 1 :]:
+        value = line.strip()
+        if not value:
+            continue
+        value = re.sub(r"^(?:[-+*]|\d+[.)])\s+", "", value)
+        references.append(value)
+    if not references:
+        return source, []
+    return "\n".join(lines[:heading_index]).rstrip(), references
+
+
+def render_references(references: list[str]) -> str:
+    if not references:
+        return ""
+    output = [
+        f'<section style="margin:0 0 8px;font-family:{FONT};color:{PAREN_TEXT};text-align:justify;">',
+        f'<p style="margin:0 0 18px;font-size:12px;font-weight:700;line-height:2;letter-spacing:1px;'
+        f'text-align:justify;text-indent:0;">'
+        f'{leaf("相关链接：")}</p>',
+    ]
+    for reference in references:
+        is_url = re.fullmatch(r"https?://\S+", reference) is not None
+        margin = "0 0 20px" if is_url else "0 0 4px"
+        output.append(
+            f'<p style="margin:{margin};font-size:12px;line-height:2;letter-spacing:1px;'
+            f'color:{PAREN_TEXT};text-align:justify;text-indent:0;word-break:break-all;">'
+            f'{inline_markup(reference, link_color=PAREN_TEXT)}</p>'
+        )
+    output.append("</section>")
+    return "".join(output)
+
+
 def paragraph(text: str) -> str:
     return (
-        f'<p style="margin:0 0 22px;font-family:{FONT};font-size:16px;line-height:2;'
-        f'color:{TEXT};letter-spacing:0;text-align:left;word-break:break-word;">'
+        f'<p style="margin:0 0 24px;font-family:{FONT};font-size:16px;line-height:2;'
+        f'color:{TEXT};letter-spacing:1px;text-align:justify;text-indent:0;word-break:break-word;">'
         f'{inline_markup(text)}</p>'
     )
 
@@ -217,11 +262,7 @@ def render_blocks(source: str) -> tuple[str, bool]:
             flush_quote()
             level, title = len(heading.group(1)), heading.group(2)
             if level == 1:
-                output.append(
-                    f'<section style="margin:0 0 34px;padding:0 0 18px;border-bottom:1px solid #EEEEEE;">'
-                    f'<p style="margin:0;font-family:{FONT};font-size:26px;font-weight:800;line-height:1.45;'
-                    f'color:#111111;letter-spacing:0;">{inline_markup(title)}</p></section>'
-                )
+                continue
             elif level == 2:
                 section_number += 1
                 output.append(
@@ -279,7 +320,8 @@ def render_blocks(source: str) -> tuple[str, bool]:
 
 
 def render_document(source: str, include_divider: bool) -> str:
-    blocks, saw_divider = render_blocks(source)
+    body_source, references = split_references(source)
+    blocks, saw_divider = render_blocks(body_source)
     divider = ""
     if include_divider and not saw_divider:
         divider = (
@@ -288,7 +330,7 @@ def render_document(source: str, include_divider: bool) -> str:
         )
     return (
         f'<section style="max-width:100%;box-sizing:border-box;margin:0 auto;padding:24px 16px 36px;'
-        f'background:#FFFFFF;font-family:{FONT};">{blocks}{divider}</section>\n'
+        f'background:#FFFFFF;font-family:{FONT};">{blocks}{divider}{render_references(references)}</section>\n'
     )
 
 
