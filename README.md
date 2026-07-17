@@ -108,7 +108,6 @@ wechat-editorial-layout-skill/
 ├── SKILL.md
 ├── agents/openai.yaml
 ├── references/editorial-theme.md
-├── assets/sample-article.md
 └── scripts/
     ├── extract_docx.py
     ├── render_wechat.py
