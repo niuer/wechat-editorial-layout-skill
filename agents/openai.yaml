@@ -1,0 +1,4 @@
+interface:
+  display_name: "公众号轻编辑排版"
+  short_description: "将中文文章排成简洁、克制、可直接粘贴到公众号的 HTML"
+  default_prompt: "使用 $wechat-editorial-layout-skill 把这篇文章排成可直接粘贴到微信公众号的 HTML。"
