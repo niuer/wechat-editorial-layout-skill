@@ -1,6 +1,6 @@
 # WeChat Editorial Layout Skill
 
-一个用于中文公众号文章排版的 Agent Skill。
+一个用于公众号文章排版的 Agent Skill。
 
 它可以把 Markdown、Word 或纯文本整理成可直接粘贴到微信公众号编辑器的 HTML，并提供带“一键复制”按钮的浏览器预览页。
 
